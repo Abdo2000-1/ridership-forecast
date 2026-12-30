@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Ridership · Model evaluation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 38px 5%;
+      max-width: 1240px;
+      background: #f2f5f8;
+      color: #122e43;
+      font:
+        16px system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    .flex,
+    .cards {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #c8d5dc;
+      padding-bottom: 16px;
+    }
+    b,
+    small {
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    b {
+      color: #007360;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -1.6px;
+      margin: 18px 0 6px;
+    }
+    p {
+      margin: 6px 0 20px;
+      color: #4b6273;
+      line-height: 1.55;
+    }
+    select {
+      border: 1px solid #cad7df;
+      background: white;
+      color: inherit;
+      border-radius: 6px;
+      font: inherit;
+      padding: 9px;
+      max-width: 100%;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 14px;
+    }
+    .cards {
+      margin: 20px 0;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .cards div,
+    section {
+      background: white;
+      border: 1px solid #dce6ea;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .cards div {
+      flex: 1;
+      min-width: 145px;
+      color: #516778;
+      font-size: 14px;
+    }
+    .cards strong {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -1px;
+      color: #152f46;
+    }
+    .cards div:last-child {
+      background: #064d4c;
+      color: #def4ec;
+    }
+    .cards div:last-child strong {
+      color: #a1f8d8;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 6px;
+    }
+    section {
+      margin: 14px 0;
+      overflow: auto;
+    }
+    svg {
+      width: 100%;
+      min-width: 520px;
+      display: block;
+      margin-top: 8px;
+    }
+    .key {
+      font-size: 14px;
+      color: #354d5f;
+    }
+    .key i {
+      display: inline-block;
+      width: 18px;
+      border-top: 3px solid;
+      margin: 0 4px 3px 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      text-align: right;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2eaef;
+      font-size: 14px;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    a {
+      color: #00685e;
+    }
+    footer {
+      font-size: 13px;
+      color: #4b6273;
+      line-height: 1.6;
+    }
+    summary {
+      cursor: pointer;
+      color: #075f59;
+    }
+    #caption {
+      font-size: 14px;
+      margin: 10px 0 0;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 16px 3%;
+      }
+      .cards div,
+      section {
+        padding: 12px;
+      }
+      .cards strong {
+        font-size: 26px;
+      }
+      #plot {
+        overflow: auto;
+      }
+    }
+  </style>
+  <header>
+    <b>Ridership &nbsp; / &nbsp; Backtest</b
+    ><small>Capital Bikeshare &nbsp; · &nbsp; 2012</small>
+  </header>
+  <h1>When does the forecast miss?</h1>
+  <p>
+    One hour ahead, system-wide. Each forecast uses counts through the previous
+    hour.
+  </p>
+  <div class="flex">
+    <label
+      >Evaluation window<select id="fold">
+        <option value="0">All four windows</option>
+      </select></label
+    >
+    <label
+      >Baseline<select id="base">
+        <option value="4">Same hour last week</option>
+        <option value="5">Previous hour</option>
+      </select></label
+    >
+    <label
+      >Day type<select id="day">
+        <option value="all">All days</option>
+        <option value="weekday">Monday – Friday</option>
+        <option value="weekend">Saturday – Sunday</option>
+      </select></label
+    >
+  </div>
+  <div class="cards" aria-live="polite" id="cards"></div>
+  <section>
+    <div class="flex">
+      <h2>Average rentals by hour</h2>
+      <div class="key">
+        <i style="color: #143851"></i>Observed<i style="color: #008a70"></i
+        >Model<i style="color: #bd6d22; border-top-style: dashed"></i>Baseline
+      </div>
+    </div>
+    <div id="plot"></div>
+    <p id="caption"></p>
+    <details>
+      <summary>Hourly breakdown</summary>
+      <div id="profile"></div>
+    </details>
+  </section>
+  <section>
+    <h2>Five largest forecast errors</h2>
+    <p>Positive error means the model predicted too many rentals.</p>
+    <div id="worst"></div>
+  </section>
+  <footer>
+    Missing hours remain unscored. A missing baseline uses the training median
+    for that hour. Mean absolute error (MAE) is measured in rentals per observed
+    hour. The curve averages by hour of day, while MAE scores individual
+    forecasts.<br />
+    Adapted from H. Fanaee-T,
+    <a href="https://doi.org/10.24432/C5W894">Bike Sharing, UCI</a>,
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Local
+    clock labels as recorded.
+  </footer>
+  <script>
+    const data = "__DATA__",
+      el = (id) => document.getElementById(id);
+    const avg = (a) => a.reduce((s, v) => s + v, 0) / a.length,
+      err = (r) => r[3] - r[2];
+    const table = (h, rs) =>
+      "<table><thead><tr>" +
+      h.map((t) => "<th>" + t + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rs
+        .map(
+          (r) => "<tr>" + r.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table>";
+    function draw() {
+      const b = Number(el("base").value),
+        f = Number(el("fold").value),
+        k = el("day").value;
+      const rows = data.filter((r) => {
+        const dow = new Date(r[0].slice(0, 10) + "T00:00:00Z").getUTCDay();
+        return (
+          (!f || r[1] === f) &&
+          (k === "all" || (k === "weekend") === (dow === 0 || dow === 6))
+        );
+      });
+      const m = avg(rows.map((r) => Math.abs(err(r)))),
+        c = avg(rows.map((r) => Math.abs(r[b] - r[2])));
+      const pct = 100 * (1 - m / c);
+      el("cards").innerHTML = [
+        ["Scored hours", rows.length.toLocaleString("en-US")],
+        ["Model MAE", m.toFixed(2)],
+        ["Baseline MAE", c.toFixed(2)],
+        [pct >= 0 ? "Lower MAE" : "Higher MAE", Math.abs(pct).toFixed(1) + "%"],
+      ]
+        .map(([a, n]) => "<div>" + a + "<strong>" + n + "</strong></div>")
+        .join("");
+      const series = Array.from({ length: 24 }, (_, h) => {
+        const a = rows.filter((r) => Number(r[0].slice(-2)) === h);
+        return [
+          String(h).padStart(2, "0") + ":00",
+          ...[2, 3, b].map((i) => avg(a.map((r) => r[i]))),
+          avg(a.map((r) => Math.abs(err(r)))),
+        ];
+      });
+      const max =
+          Math.ceil(Math.max(...series.flatMap((r) => r.slice(1, 4))) / 200) *
+          200,
+        x = (i) => 48 + (i * 890) / 23,
+        y = (n) => 250 - (224 * n) / max;
+      let svg =
+        '<svg viewBox="0 0 960 286" role="img" aria-label="Mean rentals by hour. Values in hourly breakdown.">';
+      for (let i = 0; i <= 4; i++) {
+        const n = (i * max) / 4;
+        svg +=
+          '<path stroke="#dce6ea" d="M48 ' +
+          y(n) +
+          'h890"/><text fill="#526777" x="39" y="' +
+          (y(n) + 5) +
+          '" text-anchor="end">' +
+          n +
+          "</text>";
+      }
+      series.forEach((r, i) => {
+        if (i % 3 === 0 || i === 23)
+          svg +=
+            '<text fill="#526777" text-anchor="middle" x="' +
+            x(i) +
+            '" y="276">' +
+            r[0].slice(0, 2) +
+            "</text>";
+      });
+      for (const j of [3, 1, 2]) {
+        const color = ["", "#143851", "#008a70", "#bd6d22"][j];
+        svg +=
+          '<polyline fill="none" stroke="' +
+          color +
+          '" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="' +
+          (j === 3 ? "7 6" : "none") +
+          '" points="' +
+          series.map((r, i) => x(i) + "," + y(r[j])).join(" ") +
+          '"/>';
+        series.forEach((r, i) => {
+          svg +=
+            '<circle cx="' +
+            x(i) +
+            '" cy="' +
+            y(r[j]) +
+            '" r="3.5" fill="' +
+            color +
+            '"><title>' +
+            r[0] +
+            " · " +
+            ["", "Observed", "Model", "Baseline"][j] +
+            ": " +
+            r[j].toFixed(1) +
+            "</title></circle>";
+        });
+      }
+      el("plot").innerHTML = svg + "</svg>";
+      const peak = series.reduce((a, z) => (a[4] > z[4] ? a : z));
+      el("caption").textContent =
+        "Hardest hour: " +
+        peak[0] +
+        " with " +
+        peak[4].toFixed(1) +
+        " rentals of mean absolute error.";
+      el("profile").innerHTML = table(
+        ["Hour", "Observed", "Model", "Baseline", "Model MAE"],
+        series.map((r) => [r[0], ...r.slice(1).map((v) => v.toFixed(1))]),
+      );
+      el("worst").innerHTML = table(
+        ["Local time", "Observed", "Model", "Baseline", "Error"],
+        rows
+          .sort((a, z) => Math.abs(err(z)) - Math.abs(err(a)))
+          .slice(0, 5)
+          .map((r) => [
+            r[0] + ":00",
+            r[2],
+            r[3].toFixed(1),
+            r[b],
+            (err(r) > 0 ? "+" : "") + err(r).toFixed(1),
+          ]),
+      );
+    }
+    if (Array.isArray(data) && data.length) {
+      for (const f of [1, 2, 3, 4]) {
+        const a = data.filter((r) => r[1] === f);
+        el("fold").add(
+          new Option(
+            "Window " +
+              f +
+              "  ·  " +
+              a[0][0].slice(5, 10) +
+              " to " +
+              a.at(-1)[0].slice(5, 10),
+            f,
+          ),
+        );
+      }
+      document.querySelectorAll("select").forEach((e) => (e.onchange = draw));
+      draw();
+    } else {
+      document.body.textContent =
+        "Run python forecast.py, then open work/dashboard.html.";
+    }
+  </script>
+</html>

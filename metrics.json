@@ -1,0 +1,96 @@
+{
+  "source_rows": 17379,
+  "missing_clock_hours": 165,
+  "evaluated_hours": 2648,
+  "start": "2012-09-11 00:00:00",
+  "end": "2012-12-31 23:00:00",
+  "scores": {
+    "model": {
+      "mae": 27.161,
+      "rmse": 43.396,
+      "bias": -4.492
+    },
+    "weekly": {
+      "mae": 66.755,
+      "rmse": 114.119,
+      "bias": 12.377
+    },
+    "previous": {
+      "mae": 81.985,
+      "rmse": 126.557,
+      "bias": 0.096
+    }
+  },
+  "by_fold": {
+    "1": {
+      "model": {
+        "mae": 29.98,
+        "rmse": 47.183,
+        "bias": -7.316
+      },
+      "weekly": {
+        "mae": 56.757,
+        "rmse": 105.549,
+        "bias": 7.088
+      },
+      "previous": {
+        "mae": 102.143,
+        "rmse": 149.758,
+        "bias": 0.036
+      }
+    },
+    "2": {
+      "model": {
+        "mae": 31.262,
+        "rmse": 51.04,
+        "bias": -6.078
+      },
+      "weekly": {
+        "mae": 66.521,
+        "rmse": 112.394,
+        "bias": 7.902
+      },
+      "previous": {
+        "mae": 96.391,
+        "rmse": 143.355,
+        "bias": 0.334
+      }
+    },
+    "3": {
+      "model": {
+        "mae": 27.37,
+        "rmse": 41.72,
+        "bias": -5.523
+      },
+      "weekly": {
+        "mae": 80.882,
+        "rmse": 127.142,
+        "bias": -1.151
+      },
+      "previous": {
+        "mae": 72.543,
+        "rmse": 109.193,
+        "bias": -0.075
+      }
+    },
+    "4": {
+      "model": {
+        "mae": 20.232,
+        "rmse": 31.568,
+        "bias": 0.876
+      },
+      "weekly": {
+        "mae": 62.879,
+        "rmse": 110.184,
+        "bias": 35.458
+      },
+      "previous": {
+        "mae": 57.534,
+        "rmse": 96.832,
+        "bias": 0.101
+      }
+    }
+  },
+  "mae_reduction_pct": 59.3,
+  "missing_weekly_lag": 39
+}

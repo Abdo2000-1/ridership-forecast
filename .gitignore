@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.idea/
+.vscode/
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+artifacts/
+work/
+*.log
+.ipynb_checkpoints/
